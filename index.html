@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ระบบเช็คชื่อ ม.1/1</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+
+body{
+    font-family:Tahoma;
+    background:#f4f6f9;
+    padding:20px;
+}
+
+h1{
+    color:#1565c0;
+}
+
+#reader{
+    width:100%;
+    max-width:400px;
+    margin:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+    background:white;
+}
+
+th,td{
+    border:1px solid #ccc;
+    padding:10px;
+    text-align:center;
+}
+
+th{
+    background:#1565c0;
+    color:white;
+}
+
+.present{
+    background:#c8e6c9;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>ระบบเช็คชื่อ QR</h1>
+
+<h2>โรงเรียนเพชรหนองขาม</h2>
+<h3>ห้อง ม.1/1</h3>
+
+<select id="activity">
+<option>การทำความสะอาดบริเวณ</option>
+<option>Body Scan</option>
+<option>จัดกาย จัดใจ</option>
+</select>
+
+<div id="reader"></div>
+
+<table id="table">
+<thead>
+<tr>
+<th>เลขที่</th>
+<th>รหัส</th>
+<th>ชื่อ</th>
+<th>สถานะ</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+</table>
+
+<script>
+
+const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzJgUJnSSxaC2ZOqSdkQIlvH5SN9xO8AfzHNraNcQCv9adAixnSJ_ynVmHXtRSEBPTjPA/exec";
+
+const students = [
+
+{id:"M101",name:"เด็กชายกิตติภูมิ ร่มเริง"},
+{id:"M102",name:"เด็กชายณัฐชนน ยินดี"},
+{id:"M103",name:"เด็กชายทยากร เนื้อนาค"},
+{id:"M104",name:"เด็กชายปัณณวัฒน์ แขมพิมาย"},
+{id:"M105",name:"เด็กหญิงกาลเกตุ ปรือปรัง"},
+{id:"M106",name:"เด็กหญิงณัฎฐธิดา ทองผักแว่น"},
+{id:"M107",name:"เด็กหญิงนลินญา แตกโพธิ์"},
+{id:"M108",name:"เด็กหญิงพรนภา เสริฐกระโท"},
+{id:"M109",name:"เด็กหญิงอันติกา แก้วสุข"},
+{id:"M110",name:"เด็กชายฉัตรมงคล คุ้มชั"},
+{id:"M111",name:"เด็กชายพีรพล พกกลาง"},
+{id:"M112",name:"เด็กชายพุฒิพัฒน์ มุ่งก่อกลาง"},
+{id:"M113",name:"เด็กชายภูผา ศรีกระโท"},
+{id:"M114",name:"เด็กชายรัชนนท์ เทิ้งจันทึก"},
+{id:"M115",name:"เด็กชายอนุนาท นามเที่ยง"},
+{id:"M116",name:"เด็กหญิงกวินตรา ธรรมชอบ"},
+{id:"M117",name:"เด็กหญิงชมภู่ มูลมาตร์"},
+{id:"M118",name:"เด็กหญิงไปรยา แสงแก้ว"},
+{id:"M119",name:"เด็กหญิงพิชยาภา ตันตระกูล"},
+{id:"M120",name:"เด็กหญิงศศินิภา แสงกระโทก"},
+{id:"M121",name:"เด็กหญิงอธิชนันท์ ขดภูเขียว"},
+{id:"M122",name:"เด็กชายพฤษภา สายเมือ"},
+{id:"M123",name:"เด็กหญิงเปมิกา ควรอา"},
+{id:"M124",name:"เด็กชายฐิติโชติ งิ้วใหญ่"},
+{id:"M125",name:"เด็กชายพงศ์สวัสดิ์ คุณชื่น"},
+{id:"M126",name:"เด็กหญิงพัชริดา คำถา"},
+{id:"M127",name:"เด็กหญิงสิราวรรณ บุญจรัส"},
+{id:"M128",name:"เด็กชายเมธิชัย สาชัรเป็น"},
+{id:"M129",name:"เด็กหญิงรัตชนก รวมพิมาย"},
+{id:"M130",name:"เด็กชายฐิติภัทร สนทองหลาง"},
+{id:"M131",name:"เด็กหญิงปิยธิดา ไกรเกต"},
+{id:"M132",name:"เด็กหญิงพรนภา เลียนอย่าง"},
+{id:"M133",name:"เด็กหญิงภูริชญา มุกพิมา"},
+{id:"M134",name:"เด็กหญิงศศิธร ปรุงกลาง"},
+{id:"M135",name:"เด็กหญิงสลิลทิพย์ อาจไธสง"},
+{id:"M136",name:"เด็กหญิงดวงกมล พุ่มมะขาม"},
+{id:"M137",name:"เด็กชายจตุรภัทร สานคล่อง"},
+{id:"M138",name:"เด็กชายพิชญุตม์ ฝีมือสาร"},
+{id:"M139",name:"เด็กชายวีรภัทร ผ่องพูน"},
+{id:"M140",name:"เด็กหญิงพีชยา ร่มเริง"},
+{id:"M141",name:"เด็กชายณัฐวุฒิ หมอสัมฤทธิ์"},
+{id:"M142",name:"เด็กชายธีรเมท เม่นหวา"},
+{id:"M143",name:"เด็กชายชยากร ชูชีพชี"}
+
+];
+
+const tbody = document.querySelector("tbody");
+
+students.forEach((s,index)=>{
+
+tbody.innerHTML += `
+<tr id="${s.id}">
+<td>${index+1}</td>
+<td>${s.id}</td>
+<td>${s.name}</td>
+<td class="status">-</td>
+</tr>
+`;
+
+});
+
+function onScanSuccess(decodedText){
+
+const student = students.find(s=>s.id===decodedText);
+
+if(student){
+
+const row = document.getElementById(student.id);
+
+row.classList.add("present");
+
+row.querySelector(".status").innerText = "มา";
+
+fetch(WEBAPP_URL,{
+method:"POST",
+body:JSON.stringify({
+studentId:student.id,
+name:student.name,
+activity:document.getElementById("activity").value,
+status:"มา"
+})
+});
+
+alert("เช็คชื่อสำเร็จ : "+student.name);
+
+}
+
+}
+
+const html5QrCode = new Html5Qrcode("reader");
+
+Html5Qrcode.getCameras().then(devices => {
+
+if (devices && devices.length) {
+
+html5QrCode.start(
+devices[0].id,
+{
+fps:10,
+qrbox:250
+},
+onScanSuccess
+);
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
